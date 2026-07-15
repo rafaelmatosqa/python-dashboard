@@ -1,0 +1,2908 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Projeto de Automação de Testes</title>
+    <style>
+        :root {
+            --primary: #0F4C81;
+            --background: #F4F6F9;
+            --text: #1F2937;
+            --muted: #4F6B8A;
+            --border: #D9E1EA;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: Arial, Helvetica, sans-serif;
+            background: var(--background);
+            color: var(--text);
+        }
+
+        .container {
+            width: min(1500px, 96%);
+            margin: 24px auto 40px;
+        }
+
+        .header {
+            background: linear-gradient(90deg, #FFFFFF 0%, #F8FAFC 100%);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 26px 30px;
+            box-shadow: 0 3px 12px rgba(15, 76, 129, 0.06);
+        }
+
+        .header h1 {
+            margin: 0;
+            font-size: 30px;
+        }
+
+        .header p {
+            margin: 8px 0 0;
+            color: var(--muted);
+        }
+
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(6, minmax(150px, 1fr));
+            gap: 14px;
+            margin-top: 18px;
+        }
+
+        .kpi {
+            background: #FFFFFF;
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 18px;
+            box-shadow: 0 3px 10px rgba(15, 76, 129, 0.05);
+        }
+
+        .kpi-label {
+            color: var(--muted);
+            font-size: 13px;
+            margin-bottom: 8px;
+        }
+
+        .kpi-value {
+            font-size: 26px;
+            font-weight: 700;
+        }
+
+        .health {
+            margin-top: 14px;
+            border-left: 5px solid #2E7D32;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 16px;
+            margin-top: 16px;
+        }
+
+        .card {
+            background: #FFFFFF;
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 12px;
+            box-shadow: 0 3px 10px rgba(15, 76, 129, 0.05);
+            overflow-x: auto;
+        }
+
+        .card h2 {
+            margin: 8px 10px 14px;
+            font-size: 19px;
+        }
+
+        .full {
+            margin-top: 16px;
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+
+        .data-table th {
+            background: #EAF0F6;
+            color: var(--text);
+            text-align: left;
+            padding: 10px;
+            border-bottom: 1px solid var(--border);
+            white-space: nowrap;
+        }
+
+        .data-table td {
+            padding: 9px 10px;
+            border-bottom: 1px solid #EDF1F5;
+            white-space: nowrap;
+        }
+
+        .footer {
+            margin-top: 18px;
+            color: var(--muted);
+            font-size: 12px;
+            text-align: right;
+        }
+
+        @media (max-width: 1100px) {
+            .kpi-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+            .grid-2 {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 650px) {
+            .kpi-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <main class="container">
+        <section class="header">
+            <h1>Projeto de Automação de Testes</h1>
+            <p>Meta: 500 casos automatizados até 30/12/2026</p>
+        </section>
+
+        <section class="kpi-grid">
+            <div class="kpi">
+                <div class="kpi-label">Meta</div>
+                <div class="kpi-value">500</div>
+            </div>
+            <div class="kpi">
+                <div class="kpi-label">Total na planilha</div>
+                <div class="kpi-value">500</div>
+            </div>
+            <div class="kpi">
+                <div class="kpi-label">Entregues</div>
+                <div class="kpi-value">263</div>
+            </div>
+            <div class="kpi">
+                <div class="kpi-label">% concluído</div>
+                <div class="kpi-value">52.6%</div>
+            </div>
+            <div class="kpi">
+                <div class="kpi-label">Pendentes para meta</div>
+                <div class="kpi-value">237</div>
+            </div>
+            <div class="kpi">
+                <div class="kpi-label">Casos por dia</div>
+                <div class="kpi-value">1.4</div>
+            </div>
+            <div class="kpi health">
+                <div class="kpi-label">Saúde do projeto</div>
+                <div class="kpi-value" style="color:#2E7D32;">No prazo</div>
+            </div>
+        </section>
+
+        <section class="grid-2">
+            <div class="card"><div style="height:330px; width:100%;">                        <script>window.PlotlyConfig = {MathJaxConfig: 'local'};</script>
+        <script charset="utf-8" src="https://cdn.plot.ly/plotly-3.7.0.min.js" integrity="sha256-jvTGqxNp8AGWEcvNLVuKr+8j5dGe9Yw51LQkmDH+IYA=" crossorigin="anonymous"></script>                <div id="33aa1dc4-4b9f-4f48-a2db-4fed3a01c887" class="plotly-graph-div" style="height:100%; width:100%;"></div>            <script>                window.PLOTLYENV=window.PLOTLYENV || {};                                if (document.getElementById("33aa1dc4-4b9f-4f48-a2db-4fed3a01c887")) {                    Plotly.newPlot(                        "33aa1dc4-4b9f-4f48-a2db-4fed3a01c887",                        [{"gauge":{"axis":{"range":[0,100],"tickwidth":1},"bar":{"color":"#0F4C81"},"bgcolor":"#FFFFFF","borderwidth":0,"steps":[{"color":"#FDECEC","range":[0,50]},{"color":"#FFF4E5","range":[50,80]},{"color":"#EAF5EC","range":[80,100]}],"threshold":{"line":{"color":"#1F2937","width":3},"thickness":0.75,"value":100}},"mode":"gauge+number","number":{"font":{"color":"#1F2937","size":42},"suffix":"%"},"title":{"font":{"size":18},"text":"Conclus\u00e3o da meta"},"value":52.6,"type":"indicator"}],                        {"template":{"data":{"candlestick":[{"decreasing":{"line":{"color":"#000033"}},"increasing":{"line":{"color":"#000032"}},"type":"candlestick"}],"contourcarpet":[{"colorscale":[[0.0,"#000011"],[0.1111111111111111,"#000012"],[0.2222222222222222,"#000013"],[0.3333333333333333,"#000014"],[0.4444444444444444,"#000015"],[0.5555555555555556,"#000016"],[0.6666666666666666,"#000017"],[0.7777777777777778,"#000018"],[0.8888888888888888,"#000019"],[1.0,"#000020"]],"type":"contourcarpet"}],"contour":[{"colorscale":[[0.0,"#000011"],[0.1111111111111111,"#000012"],[0.2222222222222222,"#000013"],[0.3333333333333333,"#000014"],[0.4444444444444444,"#000015"],[0.5555555555555556,"#000016"],[0.6666666666666666,"#000017"],[0.7777777777777778,"#000018"],[0.8888888888888888,"#000019"],[1.0,"#000020"]],"type":"contour"}],"heatmap":[{"colorscale":[[0.0,"#000011"],[0.1111111111111111,"#000012"],[0.2222222222222222,"#000013"],[0.3333333333333333,"#000014"],[0.4444444444444444,"#000015"],[0.5555555555555556,"#000016"],[0.6666666666666666,"#000017"],[0.7777777777777778,"#000018"],[0.8888888888888888,"#000019"],[1.0,"#000020"]],"type":"heatmap"}],"histogram2d":[{"colorscale":[[0.0,"#000011"],[0.1111111111111111,"#000012"],[0.2222222222222222,"#000013"],[0.3333333333333333,"#000014"],[0.4444444444444444,"#000015"],[0.5555555555555556,"#000016"],[0.6666666666666666,"#000017"],[0.7777777777777778,"#000018"],[0.8888888888888888,"#000019"],[1.0,"#000020"]],"type":"histogram2d"}],"icicle":[{"textfont":{"color":"white"},"type":"icicle"}],"sankey":[{"textfont":{"color":"#000036"},"type":"sankey"}],"scatter":[{"marker":{"line":{"width":0}},"type":"scatter"}],"table":[{"cells":{"fill":{"color":"#000038"},"font":{"color":"#000037"},"line":{"color":"#000039"}},"header":{"fill":{"color":"#000040"},"font":{"color":"#000036"},"line":{"color":"#000039"}},"type":"table"}],"waterfall":[{"connector":{"line":{"color":"#000036","width":2}},"decreasing":{"marker":{"color":"#000033"}},"increasing":{"marker":{"color":"#000032"}},"totals":{"marker":{"color":"#000034"}},"type":"waterfall"}]},"layout":{"coloraxis":{"colorscale":[[0.0,"#000011"],[0.1111111111111111,"#000012"],[0.2222222222222222,"#000013"],[0.3333333333333333,"#000014"],[0.4444444444444444,"#000015"],[0.5555555555555556,"#000016"],[0.6666666666666666,"#000017"],[0.7777777777777778,"#000018"],[0.8888888888888888,"#000019"],[1.0,"#000020"]]},"colorscale":{"diverging":[[0.0,"#000021"],[0.1111111111111111,"#000022"],[0.2222222222222222,"#000023"],[0.3333333333333333,"#000024"],[0.4444444444444444,"#000025"],[0.5555555555555556,"#000026"],[0.6666666666666666,"#000027"],[0.7777777777777778,"#000028"],[0.8888888888888888,"#000029"],[1.0,"#000030"]],"sequential":[[0.0,"#000011"],[0.1111111111111111,"#000012"],[0.2222222222222222,"#000013"],[0.3333333333333333,"#000014"],[0.4444444444444444,"#000015"],[0.5555555555555556,"#000016"],[0.6666666666666666,"#000017"],[0.7777777777777778,"#000018"],[0.8888888888888888,"#000019"],[1.0,"#000020"]],"sequentialminus":[[0.0,"#000011"],[0.1111111111111111,"#000012"],[0.2222222222222222,"#000013"],[0.3333333333333333,"#000014"],[0.4444444444444444,"#000015"],[0.5555555555555556,"#000016"],[0.6666666666666666,"#000017"],[0.7777777777777778,"#000018"],[0.8888888888888888,"#000019"],[1.0,"#000020"]]},"colorway":["#000001","#000002","#000003","#000004","#000005","#000006","#000007","#000008","#000009","#000010"]}},"margin":{"l":35,"r":35,"t":60,"b":30},"font":{"color":"#1F2937"},"height":330,"paper_bgcolor":"#FFFFFF"},                        {"responsive": true}                    )                };            </script>        </div></div>
+            <div class="card"><div style="height:330px; width:100%;">                            <div id="63229117-f839-4ca4-965f-5e956564b8b4" class="plotly-graph-div" style="height:100%; width:100%;"></div>            <script>                window.PLOTLYENV=window.PLOTLYENV || {};                                if (document.getElementById("63229117-f839-4ca4-965f-5e956564b8b4")) {                    Plotly.newPlot(                        "63229117-f839-4ca4-965f-5e956564b8b4",                        [{"customdata":[["ENTREGUE"],["EM ANDAMENTO"],["REFINAMENTO"],["PENDENTE REFINAMENTO"],["N\u00c3O INICIADO"]],"domain":{"x":[0.0,1.0],"y":[0.0,1.0]},"hole":0.62,"hovertemplate":"\u003cb\u003e%{label}\u003c\u002fb\u003e\u003cbr\u003eQuantidade: %{value}\u003cbr\u003e%{percent}\u003cextra\u003e\u003c\u002fextra\u003e","labels":["ENTREGUE","EM ANDAMENTO","REFINAMENTO","PENDENTE REFINAMENTO","N\u00c3O INICIADO"],"legendgroup":"","marker":{"colors":["#2E7D32","#1565C0","#6A1B9A","#ED6C02","#757575"]},"name":"","showlegend":true,"values":{"dtype":"i2","bdata":"BwFdADYALQAtAA=="},"type":"pie","textinfo":"percent+label","textposition":"outside"}],                        {"template":{"data":{"candlestick":[{"decreasing":{"line":{"color":"#000033"}},"increasing":{"line":{"color":"#000032"}},"type":"candlestick"}],"contourcarpet":[{"colorscale":[[0.0,"#000011"],[0.1111111111111111,"#000012"],[0.2222222222222222,"#000013"],[0.3333333333333333,"#000014"],[0.4444444444444444,"#000015"],[0.5555555555555556,"#000016"],[0.6666666666666666,"#000017"],[0.7777777777777778,"#000018"],[0.8888888888888888,"#000019"],[1.0,"#000020"]],"type":"contourcarpet"}],"contour":[{"colorscale":[[0.0,"#000011"],[0.1111111111111111,"#000012"],[0.2222222222222222,"#000013"],[0.3333333333333333,"#000014"],[0.4444444444444444,"#000015"],[0.5555555555555556,"#000016"],[0.6666666666666666,"#000017"],[0.7777777777777778,"#000018"],[0.8888888888888888,"#000019"],[1.0,"#000020"]],"type":"contour"}],"heatmap":[{"colorscale":[[0.0,"#000011"],[0.1111111111111111,"#000012"],[0.2222222222222222,"#000013"],[0.3333333333333333,"#000014"],[0.4444444444444444,"#000015"],[0.5555555555555556,"#000016"],[0.6666666666666666,"#000017"],[0.7777777777777778,"#000018"],[0.8888888888888888,"#000019"],[1.0,"#000020"]],"type":"heatmap"}],"histogram2d":[{"colorscale":[[0.0,"#000011"],[0.1111111111111111,"#000012"],[0.2222222222222222,"#000013"],[0.3333333333333333,"#000014"],[0.4444444444444444,"#000015"],[0.5555555555555556,"#000016"],[0.6666666666666666,"#000017"],[0.7777777777777778,"#000018"],[0.8888888888888888,"#000019"],[1.0,"#000020"]],"type":"histogram2d"}],"icicle":[{"textfont":{"color":"white"},"type":"icicle"}],"sankey":[{"textfont":{"color":"#000036"},"type":"sankey"}],"scatter":[{"marker":{"line":{"width":0}},"type":"scatter"}],"table":[{"cells":{"fill":{"color":"#000038"},"font":{"color":"#000037"},"line":{"color":"#000039"}},"header":{"fill":{"color":"#000040"},"font":{"color":"#000036"},"line":{"color":"#000039"}},"type":"table"}],"waterfall":[{"connector":{"line":{"color":"#000036","width":2}},"decreasing":{"marker":{"color":"#000033"}},"increasing":{"marker":{"color":"#000032"}},"totals":{"marker":{"color":"#000034"}},"type":"waterfall"}]},"layout":{"coloraxis":{"colorscale":[[0.0,"#000011"],[0.1111111111111111,"#000012"],[0.2222222222222222,"#000013"],[0.3333333333333333,"#000014"],[0.4444444444444444,"#000015"],[0.5555555555555556,"#000016"],[0.6666666666666666,"#000017"],[0.7777777777777778,"#000018"],[0.8888888888888888,"#000019"],[1.0,"#000020"]]},"colorscale":{"diverging":[[0.0,"#000021"],[0.1111111111111111,"#000022"],[0.2222222222222222,"#000023"],[0.3333333333333333,"#000024"],[0.4444444444444444,"#000025"],[0.5555555555555556,"#000026"],[0.6666666666666666,"#000027"],[0.7777777777777778,"#000028"],[0.8888888888888888,"#000029"],[1.0,"#000030"]],"sequential":[[0.0,"#000011"],[0.1111111111111111,"#000012"],[0.2222222222222222,"#000013"],[0.3333333333333333,"#000014"],[0.4444444444444444,"#000015"],[0.5555555555555556,"#000016"],[0.6666666666666666,"#000017"],[0.7777777777777778,"#000018"],[0.8888888888888888,"#000019"],[1.0,"#000020"]],"sequentialminus":[[0.0,"#000011"],[0.1111111111111111,"#000012"],[0.2222222222222222,"#000013"],[0.3333333333333333,"#000014"],[0.4444444444444444,"#000015"],[0.5555555555555556,"#000016"],[0.6666666666666666,"#000017"],[0.7777777777777778,"#000018"],[0.8888888888888888,"#000019"],[1.0,"#000020"]]},"colorway":["#000001","#000002","#000003","#000004","#000005","#000006","#000007","#000008","#000009","#000010"]}},"legend":{"tracegroupgap":0},"margin":{"t":60,"l":20,"r":20,"b":20},"title":{"text":"Distribui\u00e7\u00e3o por status","font":{"size":18}},"font":{"color":"#1F2937"},"height":330,"paper_bgcolor":"#FFFFFF","showlegend":false},                        {"responsive": true}                    )                };            </script>        </div></div>
+        </section>
+
+        <section class="grid-2">
+            <div class="card"><div style="height:430px; width:100%;">                            <div id="36d0785a-54c7-49fb-81d9-013af82906af" class="plotly-graph-div" style="height:100%; width:100%;"></div>            <script>                window.PLOTLYENV=window.PLOTLYENV || {};                                if (document.getElementById("36d0785a-54c7-49fb-81d9-013af82906af")) {                    Plotly.newPlot(                        "36d0785a-54c7-49fb-81d9-013af82906af",                        [{"hovertemplate":"\u003cb\u003e%{y}\u003c\u002fb\u003e\u003cbr\u003eTotal de casos: %{x}\u003cextra\u003e\u003c\u002fextra\u003e","legendgroup":"","marker":{"color":"#0F4C81","pattern":{"shape":""}},"name":"","orientation":"h","showlegend":false,"text":{"dtype":"f8","bdata":"AAAAAAAAMEAAAAAAAAA4QAAAAAAAADlAAAAAAAAAPEAAAAAAAAA9QAAAAAAAgEBAAAAAAAAATEAAAAAAAIBQQAAAAAAAwFJAAAAAAABAVkA="},"textposition":"outside","x":{"dtype":"i1","bdata":"EBgZHB0hOEJLWQ=="},"xaxis":"x","y":["componente13","componente8","componente9","componente6","componente7","componente5","componente4","componente3","componente2","componente1"],"yaxis":"y","type":"bar"}],                        {"template":{"data":{"barpolar":[{"marker":{"line":{"color":"white","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"barpolar"}],"bar":[{"error_x":{"color":"#2a3f5f"},"error_y":{"color":"#2a3f5f"},"marker":{"line":{"color":"white","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"bar"}],"carpet":[{"aaxis":{"endlinecolor":"#2a3f5f","gridcolor":"#C8D4E3","linecolor":"#C8D4E3","minorgridcolor":"#C8D4E3","startlinecolor":"#2a3f5f"},"baxis":{"endlinecolor":"#2a3f5f","gridcolor":"#C8D4E3","linecolor":"#C8D4E3","minorgridcolor":"#C8D4E3","startlinecolor":"#2a3f5f"},"type":"carpet"}],"choropleth":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"choropleth"}],"contourcarpet":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"contourcarpet"}],"contour":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"contour"}],"heatmap":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"heatmap"}],"histogram2dcontour":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"histogram2dcontour"}],"histogram2d":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"histogram2d"}],"histogram":[{"marker":{"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"histogram"}],"mesh3d":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"mesh3d"}],"parcoords":[{"line":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"parcoords"}],"pie":[{"automargin":true,"type":"pie"}],"scatter3d":[{"line":{"colorbar":{"outlinewidth":0,"ticks":""}},"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatter3d"}],"scattercarpet":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattercarpet"}],"scattergeo":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattergeo"}],"scattergl":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattergl"}],"scattermapbox":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattermapbox"}],"scattermap":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattermap"}],"scatterpolargl":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterpolargl"}],"scatterpolar":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterpolar"}],"scatter":[{"fillpattern":{"fillmode":"overlay","size":10,"solidity":0.2},"type":"scatter"}],"scatterternary":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterternary"}],"surface":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"surface"}],"table":[{"cells":{"fill":{"color":"#EBF0F8"},"line":{"color":"white"}},"header":{"fill":{"color":"#C8D4E3"},"line":{"color":"white"}},"type":"table"}]},"layout":{"annotationdefaults":{"arrowcolor":"#2a3f5f","arrowhead":0,"arrowwidth":1},"autotypenumbers":"strict","coloraxis":{"colorbar":{"outlinewidth":0,"ticks":""}},"colorscale":{"diverging":[[0,"#8e0152"],[0.1,"#c51b7d"],[0.2,"#de77ae"],[0.3,"#f1b6da"],[0.4,"#fde0ef"],[0.5,"#f7f7f7"],[0.6,"#e6f5d0"],[0.7,"#b8e186"],[0.8,"#7fbc41"],[0.9,"#4d9221"],[1,"#276419"]],"sequential":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"sequentialminus":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]},"colorway":["#636efa","#EF553B","#00cc96","#ab63fa","#FFA15A","#19d3f3","#FF6692","#B6E880","#FF97FF","#FECB52"],"font":{"color":"#2a3f5f"},"geo":{"bgcolor":"white","lakecolor":"white","landcolor":"white","showlakes":true,"showland":true,"subunitcolor":"#C8D4E3"},"hoverlabel":{"align":"left"},"hovermode":"closest","mapbox":{"style":"light"},"paper_bgcolor":"white","plot_bgcolor":"white","polar":{"angularaxis":{"gridcolor":"#EBF0F8","linecolor":"#EBF0F8","ticks":""},"bgcolor":"white","radialaxis":{"gridcolor":"#EBF0F8","linecolor":"#EBF0F8","ticks":""}},"scene":{"xaxis":{"backgroundcolor":"white","gridcolor":"#DFE8F3","gridwidth":2,"linecolor":"#EBF0F8","showbackground":true,"ticks":"","zerolinecolor":"#EBF0F8"},"yaxis":{"backgroundcolor":"white","gridcolor":"#DFE8F3","gridwidth":2,"linecolor":"#EBF0F8","showbackground":true,"ticks":"","zerolinecolor":"#EBF0F8"},"zaxis":{"backgroundcolor":"white","gridcolor":"#DFE8F3","gridwidth":2,"linecolor":"#EBF0F8","showbackground":true,"ticks":"","zerolinecolor":"#EBF0F8"}},"shapedefaults":{"line":{"color":"#2a3f5f"}},"ternary":{"aaxis":{"gridcolor":"#DFE8F3","linecolor":"#A2B1C6","ticks":""},"baxis":{"gridcolor":"#DFE8F3","linecolor":"#A2B1C6","ticks":""},"bgcolor":"white","caxis":{"gridcolor":"#DFE8F3","linecolor":"#A2B1C6","ticks":""}},"title":{"x":0.05},"xaxis":{"automargin":true,"gridcolor":"#EBF0F8","linecolor":"#EBF0F8","ticks":"","title":{"standoff":15},"zerolinecolor":"#EBF0F8","zerolinewidth":2},"yaxis":{"automargin":true,"gridcolor":"#EBF0F8","linecolor":"#EBF0F8","ticks":"","title":{"standoff":15},"zerolinecolor":"#EBF0F8","zerolinewidth":2}}},"xaxis":{"anchor":"y","domain":[0.0,1.0],"title":{"text":"Quantidade de casos"},"showgrid":true,"gridcolor":"#E9EEF4"},"yaxis":{"anchor":"x","domain":[0.0,1.0],"title":{"text":""},"showgrid":false},"legend":{"tracegroupgap":0},"margin":{"t":60,"l":20,"r":40,"b":40},"barmode":"relative","title":{"text":"Top 10 componentes por volume","font":{"size":18}},"font":{"color":"#1F2937"},"height":430,"paper_bgcolor":"#FFFFFF","plot_bgcolor":"#FFFFFF"},                        {"responsive": true}                    )                };            </script>        </div></div>
+            <div class="card"><div style="height:430px; width:100%;">                            <div id="da426011-2e57-4b06-aa68-0ac0d0aa465a" class="plotly-graph-div" style="height:100%; width:100%;"></div>            <script>                window.PLOTLYENV=window.PLOTLYENV || {};                                if (document.getElementById("da426011-2e57-4b06-aa68-0ac0d0aa465a")) {                    Plotly.newPlot(                        "da426011-2e57-4b06-aa68-0ac0d0aa465a",                        [{"hovertemplate":"\u003cb\u003e%{x}\u003c\u002fb\u003e\u003cbr\u003eCasos: %{y}\u003cextra\u003e\u003c\u002fextra\u003e","marker":{"color":"#0F4C81"},"name":"Casos","x":["componente1","componente2","componente3","componente4","componente5","componente7","componente6","componente9","componente8","componente13","componente10","componente11","componente14","componente15","componente12"],"y":{"dtype":"i1","bdata":"WUtCOCEdHBkYEA8ODAkJ"},"type":"bar"},{"hovertemplate":"\u003cb\u003e%{x}\u003c\u002fb\u003e\u003cbr\u003eAcumulado: %{y:.1f}%\u003cextra\u003e\u003c\u002fextra\u003e","line":{"color":"#ED6C02","width":3},"marker":{"size":7},"mode":"lines+markers","name":"% acumulado","x":["componente1","componente2","componente3","componente4","componente5","componente7","componente6","componente9","componente8","componente13","componente10","componente11","componente14","componente15","componente12"],"y":{"dtype":"f8","bdata":"zczMzMzMMUBnZmZmZmZAQAAAAAAAAEdAmZmZmZmZTEBnZmZmZuZPQGZmZmZmZlFAzczMzMzMUkDNzMzMzAxUQAAAAAAAQFVAzczMzMwMVkDNzMzMzMxWQAAAAAAAgFdAmZmZmZkZWEDNzMzMzIxYQAAAAAAAAFlA"},"yaxis":"y2","type":"scatter"}],                        {"template":{"data":{"barpolar":[{"marker":{"line":{"color":"white","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"barpolar"}],"bar":[{"error_x":{"color":"#2a3f5f"},"error_y":{"color":"#2a3f5f"},"marker":{"line":{"color":"white","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"bar"}],"carpet":[{"aaxis":{"endlinecolor":"#2a3f5f","gridcolor":"#C8D4E3","linecolor":"#C8D4E3","minorgridcolor":"#C8D4E3","startlinecolor":"#2a3f5f"},"baxis":{"endlinecolor":"#2a3f5f","gridcolor":"#C8D4E3","linecolor":"#C8D4E3","minorgridcolor":"#C8D4E3","startlinecolor":"#2a3f5f"},"type":"carpet"}],"choropleth":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"choropleth"}],"contourcarpet":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"contourcarpet"}],"contour":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"contour"}],"heatmap":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"heatmap"}],"histogram2dcontour":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"histogram2dcontour"}],"histogram2d":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"histogram2d"}],"histogram":[{"marker":{"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"histogram"}],"mesh3d":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"mesh3d"}],"parcoords":[{"line":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"parcoords"}],"pie":[{"automargin":true,"type":"pie"}],"scatter3d":[{"line":{"colorbar":{"outlinewidth":0,"ticks":""}},"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatter3d"}],"scattercarpet":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattercarpet"}],"scattergeo":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattergeo"}],"scattergl":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattergl"}],"scattermapbox":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattermapbox"}],"scattermap":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattermap"}],"scatterpolargl":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterpolargl"}],"scatterpolar":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterpolar"}],"scatter":[{"fillpattern":{"fillmode":"overlay","size":10,"solidity":0.2},"type":"scatter"}],"scatterternary":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterternary"}],"surface":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"surface"}],"table":[{"cells":{"fill":{"color":"#EBF0F8"},"line":{"color":"white"}},"header":{"fill":{"color":"#C8D4E3"},"line":{"color":"white"}},"type":"table"}]},"layout":{"annotationdefaults":{"arrowcolor":"#2a3f5f","arrowhead":0,"arrowwidth":1},"autotypenumbers":"strict","coloraxis":{"colorbar":{"outlinewidth":0,"ticks":""}},"colorscale":{"diverging":[[0,"#8e0152"],[0.1,"#c51b7d"],[0.2,"#de77ae"],[0.3,"#f1b6da"],[0.4,"#fde0ef"],[0.5,"#f7f7f7"],[0.6,"#e6f5d0"],[0.7,"#b8e186"],[0.8,"#7fbc41"],[0.9,"#4d9221"],[1,"#276419"]],"sequential":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"sequentialminus":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]},"colorway":["#636efa","#EF553B","#00cc96","#ab63fa","#FFA15A","#19d3f3","#FF6692","#B6E880","#FF97FF","#FECB52"],"font":{"color":"#2a3f5f"},"geo":{"bgcolor":"white","lakecolor":"white","landcolor":"white","showlakes":true,"showland":true,"subunitcolor":"#C8D4E3"},"hoverlabel":{"align":"left"},"hovermode":"closest","mapbox":{"style":"light"},"paper_bgcolor":"white","plot_bgcolor":"white","polar":{"angularaxis":{"gridcolor":"#EBF0F8","linecolor":"#EBF0F8","ticks":""},"bgcolor":"white","radialaxis":{"gridcolor":"#EBF0F8","linecolor":"#EBF0F8","ticks":""}},"scene":{"xaxis":{"backgroundcolor":"white","gridcolor":"#DFE8F3","gridwidth":2,"linecolor":"#EBF0F8","showbackground":true,"ticks":"","zerolinecolor":"#EBF0F8"},"yaxis":{"backgroundcolor":"white","gridcolor":"#DFE8F3","gridwidth":2,"linecolor":"#EBF0F8","showbackground":true,"ticks":"","zerolinecolor":"#EBF0F8"},"zaxis":{"backgroundcolor":"white","gridcolor":"#DFE8F3","gridwidth":2,"linecolor":"#EBF0F8","showbackground":true,"ticks":"","zerolinecolor":"#EBF0F8"}},"shapedefaults":{"line":{"color":"#2a3f5f"}},"ternary":{"aaxis":{"gridcolor":"#DFE8F3","linecolor":"#A2B1C6","ticks":""},"baxis":{"gridcolor":"#DFE8F3","linecolor":"#A2B1C6","ticks":""},"bgcolor":"white","caxis":{"gridcolor":"#DFE8F3","linecolor":"#A2B1C6","ticks":""}},"title":{"x":0.05},"xaxis":{"automargin":true,"gridcolor":"#EBF0F8","linecolor":"#EBF0F8","ticks":"","title":{"standoff":15},"zerolinecolor":"#EBF0F8","zerolinewidth":2},"yaxis":{"automargin":true,"gridcolor":"#EBF0F8","linecolor":"#EBF0F8","ticks":"","title":{"standoff":15},"zerolinecolor":"#EBF0F8","zerolinewidth":2}}},"shapes":[{"line":{"color":"#757575","dash":"dash"},"type":"line","x0":0,"x1":1,"xref":"x domain","y0":80,"y1":80,"yref":"y2"}],"annotations":[{"showarrow":false,"text":"80%","x":1,"xanchor":"right","xref":"x domain","y":80,"yanchor":"bottom","yref":"y2"}],"title":{"text":"Pareto de volume por componente","font":{"size":18}},"margin":{"l":30,"r":50,"t":60,"b":80},"font":{"color":"#1F2937"},"xaxis":{"title":{"text":""},"tickangle":-35},"yaxis":{"title":{"text":"Quantidade de casos"},"gridcolor":"#E9EEF4"},"yaxis2":{"title":{"text":"% acumulado"},"overlaying":"y","side":"right","range":[0,105],"ticksuffix":"%","showgrid":false},"legend":{"orientation":"h","yanchor":"bottom","y":1.02,"xanchor":"right","x":1},"height":430,"paper_bgcolor":"#FFFFFF","plot_bgcolor":"#FFFFFF"},                        {"responsive": true}                    )                };            </script>        </div></div>
+        </section>
+
+        <section class="card full">
+            <div style="height:500px; width:100%;">                            <div id="cd2acae7-c6ae-48af-b758-48c8aefad1dc" class="plotly-graph-div" style="height:100%; width:100%;"></div>            <script>                window.PLOTLYENV=window.PLOTLYENV || {};                                if (document.getElementById("cd2acae7-c6ae-48af-b758-48c8aefad1dc")) {                    Plotly.newPlot(                        "cd2acae7-c6ae-48af-b758-48c8aefad1dc",                        [{"hovertemplate":"\u003cb\u003e%{y}\u003c\u002fb\u003e\u003cbr\u003eTotal: %{x}\u003cextra\u003e\u003c\u002fextra\u003e","marker":{"color":"#C7D5E5"},"name":"Total","orientation":"h","x":{"dtype":"i1","bdata":"CQkMDg8QGBkcHSE4QktZ"},"y":["componente15","componente12","componente14","componente11","componente10","componente13","componente8","componente9","componente6","componente7","componente5","componente4","componente3","componente2","componente1"],"type":"bar"},{"hovertemplate":"\u003cb\u003e%{y}\u003c\u002fb\u003e\u003cbr\u003eEntregues: %{x}\u003cextra\u003e\u003c\u002fextra\u003e","marker":{"color":"#2E7D32"},"name":"Entregues","orientation":"h","x":{"dtype":"i1","bdata":"AQMGBwcGDBAMDxQkHS0w"},"y":["componente15","componente12","componente14","componente11","componente10","componente13","componente8","componente9","componente6","componente7","componente5","componente4","componente3","componente2","componente1"],"type":"bar"}],                        {"template":{"data":{"barpolar":[{"marker":{"line":{"color":"white","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"barpolar"}],"bar":[{"error_x":{"color":"#2a3f5f"},"error_y":{"color":"#2a3f5f"},"marker":{"line":{"color":"white","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"bar"}],"carpet":[{"aaxis":{"endlinecolor":"#2a3f5f","gridcolor":"#C8D4E3","linecolor":"#C8D4E3","minorgridcolor":"#C8D4E3","startlinecolor":"#2a3f5f"},"baxis":{"endlinecolor":"#2a3f5f","gridcolor":"#C8D4E3","linecolor":"#C8D4E3","minorgridcolor":"#C8D4E3","startlinecolor":"#2a3f5f"},"type":"carpet"}],"choropleth":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"choropleth"}],"contourcarpet":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"contourcarpet"}],"contour":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"contour"}],"heatmap":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"heatmap"}],"histogram2dcontour":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"histogram2dcontour"}],"histogram2d":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"histogram2d"}],"histogram":[{"marker":{"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"histogram"}],"mesh3d":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"mesh3d"}],"parcoords":[{"line":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"parcoords"}],"pie":[{"automargin":true,"type":"pie"}],"scatter3d":[{"line":{"colorbar":{"outlinewidth":0,"ticks":""}},"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatter3d"}],"scattercarpet":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattercarpet"}],"scattergeo":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattergeo"}],"scattergl":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattergl"}],"scattermapbox":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattermapbox"}],"scattermap":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattermap"}],"scatterpolargl":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterpolargl"}],"scatterpolar":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterpolar"}],"scatter":[{"fillpattern":{"fillmode":"overlay","size":10,"solidity":0.2},"type":"scatter"}],"scatterternary":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterternary"}],"surface":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"surface"}],"table":[{"cells":{"fill":{"color":"#EBF0F8"},"line":{"color":"white"}},"header":{"fill":{"color":"#C8D4E3"},"line":{"color":"white"}},"type":"table"}]},"layout":{"annotationdefaults":{"arrowcolor":"#2a3f5f","arrowhead":0,"arrowwidth":1},"autotypenumbers":"strict","coloraxis":{"colorbar":{"outlinewidth":0,"ticks":""}},"colorscale":{"diverging":[[0,"#8e0152"],[0.1,"#c51b7d"],[0.2,"#de77ae"],[0.3,"#f1b6da"],[0.4,"#fde0ef"],[0.5,"#f7f7f7"],[0.6,"#e6f5d0"],[0.7,"#b8e186"],[0.8,"#7fbc41"],[0.9,"#4d9221"],[1,"#276419"]],"sequential":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"sequentialminus":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]},"colorway":["#636efa","#EF553B","#00cc96","#ab63fa","#FFA15A","#19d3f3","#FF6692","#B6E880","#FF97FF","#FECB52"],"font":{"color":"#2a3f5f"},"geo":{"bgcolor":"white","lakecolor":"white","landcolor":"white","showlakes":true,"showland":true,"subunitcolor":"#C8D4E3"},"hoverlabel":{"align":"left"},"hovermode":"closest","mapbox":{"style":"light"},"paper_bgcolor":"white","plot_bgcolor":"white","polar":{"angularaxis":{"gridcolor":"#EBF0F8","linecolor":"#EBF0F8","ticks":""},"bgcolor":"white","radialaxis":{"gridcolor":"#EBF0F8","linecolor":"#EBF0F8","ticks":""}},"scene":{"xaxis":{"backgroundcolor":"white","gridcolor":"#DFE8F3","gridwidth":2,"linecolor":"#EBF0F8","showbackground":true,"ticks":"","zerolinecolor":"#EBF0F8"},"yaxis":{"backgroundcolor":"white","gridcolor":"#DFE8F3","gridwidth":2,"linecolor":"#EBF0F8","showbackground":true,"ticks":"","zerolinecolor":"#EBF0F8"},"zaxis":{"backgroundcolor":"white","gridcolor":"#DFE8F3","gridwidth":2,"linecolor":"#EBF0F8","showbackground":true,"ticks":"","zerolinecolor":"#EBF0F8"}},"shapedefaults":{"line":{"color":"#2a3f5f"}},"ternary":{"aaxis":{"gridcolor":"#DFE8F3","linecolor":"#A2B1C6","ticks":""},"baxis":{"gridcolor":"#DFE8F3","linecolor":"#A2B1C6","ticks":""},"bgcolor":"white","caxis":{"gridcolor":"#DFE8F3","linecolor":"#A2B1C6","ticks":""}},"title":{"x":0.05},"xaxis":{"automargin":true,"gridcolor":"#EBF0F8","linecolor":"#EBF0F8","ticks":"","title":{"standoff":15},"zerolinecolor":"#EBF0F8","zerolinewidth":2},"yaxis":{"automargin":true,"gridcolor":"#EBF0F8","linecolor":"#EBF0F8","ticks":"","title":{"standoff":15},"zerolinecolor":"#EBF0F8","zerolinewidth":2}}},"title":{"text":"Volume total x entregues por componente","font":{"size":18}},"margin":{"l":20,"r":30,"t":60,"b":40},"font":{"color":"#1F2937"},"legend":{"orientation":"h","y":1.02,"x":1,"xanchor":"right"},"barmode":"overlay","height":500,"paper_bgcolor":"#FFFFFF","plot_bgcolor":"#FFFFFF","xaxis":{"title":{"text":"Quantidade de casos"},"showgrid":true,"gridcolor":"#E9EEF4"},"yaxis":{"title":{"text":""}}},                        {"responsive": true}                    )                };            </script>        </div>
+        </section>
+
+        <section class="card full">
+            <h2>Resumo por componente</h2>
+            <table class="dataframe data-table">
+  <thead>
+    <tr style="text-align: right;">
+      <th>componente</th>
+      <th>total</th>
+      <th>entregues</th>
+      <th>em_andamento</th>
+      <th>refinamento</th>
+      <th>pendente_refinamento</th>
+      <th>nao_iniciado</th>
+      <th>percentual_concluido</th>
+      <th>pendentes</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>componente1</td>
+      <td>89</td>
+      <td>48</td>
+      <td>22</td>
+      <td>5</td>
+      <td>8</td>
+      <td>6</td>
+      <td>53.9%</td>
+      <td>41</td>
+    </tr>
+    <tr>
+      <td>componente2</td>
+      <td>75</td>
+      <td>45</td>
+      <td>8</td>
+      <td>11</td>
+      <td>4</td>
+      <td>7</td>
+      <td>60.0%</td>
+      <td>30</td>
+    </tr>
+    <tr>
+      <td>componente3</td>
+      <td>66</td>
+      <td>29</td>
+      <td>15</td>
+      <td>6</td>
+      <td>9</td>
+      <td>7</td>
+      <td>43.9%</td>
+      <td>37</td>
+    </tr>
+    <tr>
+      <td>componente4</td>
+      <td>56</td>
+      <td>36</td>
+      <td>4</td>
+      <td>6</td>
+      <td>7</td>
+      <td>3</td>
+      <td>64.3%</td>
+      <td>20</td>
+    </tr>
+    <tr>
+      <td>componente5</td>
+      <td>33</td>
+      <td>20</td>
+      <td>6</td>
+      <td>4</td>
+      <td>0</td>
+      <td>3</td>
+      <td>60.6%</td>
+      <td>13</td>
+    </tr>
+    <tr>
+      <td>componente7</td>
+      <td>29</td>
+      <td>15</td>
+      <td>5</td>
+      <td>3</td>
+      <td>2</td>
+      <td>4</td>
+      <td>51.7%</td>
+      <td>14</td>
+    </tr>
+    <tr>
+      <td>componente6</td>
+      <td>28</td>
+      <td>12</td>
+      <td>5</td>
+      <td>3</td>
+      <td>5</td>
+      <td>3</td>
+      <td>42.9%</td>
+      <td>16</td>
+    </tr>
+    <tr>
+      <td>componente9</td>
+      <td>25</td>
+      <td>16</td>
+      <td>2</td>
+      <td>5</td>
+      <td>1</td>
+      <td>1</td>
+      <td>64.0%</td>
+      <td>9</td>
+    </tr>
+    <tr>
+      <td>componente8</td>
+      <td>24</td>
+      <td>12</td>
+      <td>6</td>
+      <td>2</td>
+      <td>1</td>
+      <td>3</td>
+      <td>50.0%</td>
+      <td>12</td>
+    </tr>
+    <tr>
+      <td>componente13</td>
+      <td>16</td>
+      <td>6</td>
+      <td>4</td>
+      <td>2</td>
+      <td>3</td>
+      <td>1</td>
+      <td>37.5%</td>
+      <td>10</td>
+    </tr>
+    <tr>
+      <td>componente10</td>
+      <td>15</td>
+      <td>7</td>
+      <td>5</td>
+      <td>0</td>
+      <td>3</td>
+      <td>0</td>
+      <td>46.7%</td>
+      <td>8</td>
+    </tr>
+    <tr>
+      <td>componente11</td>
+      <td>14</td>
+      <td>7</td>
+      <td>4</td>
+      <td>1</td>
+      <td>0</td>
+      <td>2</td>
+      <td>50.0%</td>
+      <td>7</td>
+    </tr>
+    <tr>
+      <td>componente14</td>
+      <td>12</td>
+      <td>6</td>
+      <td>2</td>
+      <td>2</td>
+      <td>1</td>
+      <td>1</td>
+      <td>50.0%</td>
+      <td>6</td>
+    </tr>
+    <tr>
+      <td>componente15</td>
+      <td>9</td>
+      <td>1</td>
+      <td>2</td>
+      <td>3</td>
+      <td>0</td>
+      <td>3</td>
+      <td>11.1%</td>
+      <td>8</td>
+    </tr>
+    <tr>
+      <td>componente12</td>
+      <td>9</td>
+      <td>3</td>
+      <td>3</td>
+      <td>1</td>
+      <td>1</td>
+      <td>1</td>
+      <td>33.3%</td>
+      <td>6</td>
+    </tr>
+  </tbody>
+</table>
+        </section>
+
+        <section class="card full">
+            <h2>Dados detalhados</h2>
+            <table class="dataframe data-table">
+  <thead>
+    <tr style="text-align: right;">
+      <th>componente</th>
+      <th>id_teste</th>
+      <th>status</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>componente1</td>
+      <td>CT-0001</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente1</td>
+      <td>CT-0002</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente6</td>
+      <td>CT-0003</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente7</td>
+      <td>CT-0004</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente5</td>
+      <td>CT-0005</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente6</td>
+      <td>CT-0006</td>
+      <td>PENDENTE REFINAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente2</td>
+      <td>CT-0007</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente4</td>
+      <td>CT-0008</td>
+      <td>PENDENTE REFINAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente3</td>
+      <td>CT-0009</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente1</td>
+      <td>CT-0010</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente2</td>
+      <td>CT-0011</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente2</td>
+      <td>CT-0012</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente1</td>
+      <td>CT-0013</td>
+      <td>EM ANDAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente6</td>
+      <td>CT-0014</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente3</td>
+      <td>CT-0015</td>
+      <td>REFINAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente13</td>
+      <td>CT-0016</td>
+      <td>EM ANDAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente7</td>
+      <td>CT-0017</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente4</td>
+      <td>CT-0018</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente1</td>
+      <td>CT-0019</td>
+      <td>PENDENTE REFINAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente1</td>
+      <td>CT-0020</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente10</td>
+      <td>CT-0021</td>
+      <td>EM ANDAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente3</td>
+      <td>CT-0022</td>
+      <td>EM ANDAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente2</td>
+      <td>CT-0023</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente8</td>
+      <td>CT-0024</td>
+      <td>EM ANDAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente1</td>
+      <td>CT-0025</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente9</td>
+      <td>CT-0026</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente4</td>
+      <td>CT-0027</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente1</td>
+      <td>CT-0028</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente7</td>
+      <td>CT-0029</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente2</td>
+      <td>CT-0030</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente6</td>
+      <td>CT-0031</td>
+      <td>NÃO INICIADO</td>
+    </tr>
+    <tr>
+      <td>componente1</td>
+      <td>CT-0032</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente3</td>
+      <td>CT-0033</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente5</td>
+      <td>CT-0034</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente1</td>
+      <td>CT-0035</td>
+      <td>EM ANDAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente5</td>
+      <td>CT-0036</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente4</td>
+      <td>CT-0037</td>
+      <td>NÃO INICIADO</td>
+    </tr>
+    <tr>
+      <td>componente2</td>
+      <td>CT-0038</td>
+      <td>NÃO INICIADO</td>
+    </tr>
+    <tr>
+      <td>componente1</td>
+      <td>CT-0039</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente4</td>
+      <td>CT-0040</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente1</td>
+      <td>CT-0041</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente2</td>
+      <td>CT-0042</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente1</td>
+      <td>CT-0043</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente1</td>
+      <td>CT-0044</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente11</td>
+      <td>CT-0045</td>
+      <td>NÃO INICIADO</td>
+    </tr>
+    <tr>
+      <td>componente2</td>
+      <td>CT-0046</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente10</td>
+      <td>CT-0047</td>
+      <td>PENDENTE REFINAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente2</td>
+      <td>CT-0048</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente2</td>
+      <td>CT-0049</td>
+      <td>REFINAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente8</td>
+      <td>CT-0050</td>
+      <td>NÃO INICIADO</td>
+    </tr>
+    <tr>
+      <td>componente7</td>
+      <td>CT-0051</td>
+      <td>EM ANDAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente9</td>
+      <td>CT-0052</td>
+      <td>REFINAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente4</td>
+      <td>CT-0053</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente7</td>
+      <td>CT-0054</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente9</td>
+      <td>CT-0055</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente4</td>
+      <td>CT-0056</td>
+      <td>PENDENTE REFINAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente1</td>
+      <td>CT-0057</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente2</td>
+      <td>CT-0058</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente1</td>
+      <td>CT-0059</td>
+      <td>PENDENTE REFINAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente3</td>
+      <td>CT-0060</td>
+      <td>NÃO INICIADO</td>
+    </tr>
+    <tr>
+      <td>componente4</td>
+      <td>CT-0061</td>
+      <td>REFINAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente15</td>
+      <td>CT-0062</td>
+      <td>EM ANDAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente7</td>
+      <td>CT-0063</td>
+      <td>REFINAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente2</td>
+      <td>CT-0064</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente13</td>
+      <td>CT-0065</td>
+      <td>EM ANDAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente6</td>
+      <td>CT-0066</td>
+      <td>PENDENTE REFINAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente7</td>
+      <td>CT-0067</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente2</td>
+      <td>CT-0068</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente5</td>
+      <td>CT-0069</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente1</td>
+      <td>CT-0070</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente7</td>
+      <td>CT-0071</td>
+      <td>REFINAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente1</td>
+      <td>CT-0072</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente2</td>
+      <td>CT-0073</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente1</td>
+      <td>CT-0074</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente2</td>
+      <td>CT-0075</td>
+      <td>EM ANDAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente8</td>
+      <td>CT-0076</td>
+      <td>REFINAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente4</td>
+      <td>CT-0077</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente3</td>
+      <td>CT-0078</td>
+      <td>PENDENTE REFINAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente10</td>
+      <td>CT-0079</td>
+      <td>PENDENTE REFINAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente1</td>
+      <td>CT-0080</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente3</td>
+      <td>CT-0081</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente4</td>
+      <td>CT-0082</td>
+      <td>NÃO INICIADO</td>
+    </tr>
+    <tr>
+      <td>componente2</td>
+      <td>CT-0083</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente3</td>
+      <td>CT-0084</td>
+      <td>EM ANDAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente8</td>
+      <td>CT-0085</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente3</td>
+      <td>CT-0086</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente10</td>
+      <td>CT-0087</td>
+      <td>EM ANDAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente1</td>
+      <td>CT-0088</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente4</td>
+      <td>CT-0089</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente5</td>
+      <td>CT-0090</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente4</td>
+      <td>CT-0091</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente8</td>
+      <td>CT-0092</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente5</td>
+      <td>CT-0093</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente3</td>
+      <td>CT-0094</td>
+      <td>PENDENTE REFINAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente1</td>
+      <td>CT-0095</td>
+      <td>EM ANDAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente7</td>
+      <td>CT-0096</td>
+      <td>EM ANDAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente6</td>
+      <td>CT-0097</td>
+      <td>PENDENTE REFINAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente9</td>
+      <td>CT-0098</td>
+      <td>REFINAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente2</td>
+      <td>CT-0099</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente11</td>
+      <td>CT-0100</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente1</td>
+      <td>CT-0101</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente9</td>
+      <td>CT-0102</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente3</td>
+      <td>CT-0103</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente10</td>
+      <td>CT-0104</td>
+      <td>EM ANDAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente14</td>
+      <td>CT-0105</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente5</td>
+      <td>CT-0106</td>
+      <td>NÃO INICIADO</td>
+    </tr>
+    <tr>
+      <td>componente2</td>
+      <td>CT-0107</td>
+      <td>REFINAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente7</td>
+      <td>CT-0108</td>
+      <td>PENDENTE REFINAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente9</td>
+      <td>CT-0109</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente2</td>
+      <td>CT-0110</td>
+      <td>EM ANDAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente5</td>
+      <td>CT-0111</td>
+      <td>EM ANDAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente3</td>
+      <td>CT-0112</td>
+      <td>PENDENTE REFINAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente7</td>
+      <td>CT-0113</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente9</td>
+      <td>CT-0114</td>
+      <td>EM ANDAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente3</td>
+      <td>CT-0115</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente4</td>
+      <td>CT-0116</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente6</td>
+      <td>CT-0117</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente8</td>
+      <td>CT-0118</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente12</td>
+      <td>CT-0119</td>
+      <td>NÃO INICIADO</td>
+    </tr>
+    <tr>
+      <td>componente7</td>
+      <td>CT-0120</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente6</td>
+      <td>CT-0121</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente2</td>
+      <td>CT-0122</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente1</td>
+      <td>CT-0123</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente1</td>
+      <td>CT-0124</td>
+      <td>EM ANDAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente4</td>
+      <td>CT-0125</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente2</td>
+      <td>CT-0126</td>
+      <td>REFINAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente4</td>
+      <td>CT-0127</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente13</td>
+      <td>CT-0128</td>
+      <td>EM ANDAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente1</td>
+      <td>CT-0129</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente9</td>
+      <td>CT-0130</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente11</td>
+      <td>CT-0131</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente1</td>
+      <td>CT-0132</td>
+      <td>EM ANDAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente5</td>
+      <td>CT-0133</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente8</td>
+      <td>CT-0134</td>
+      <td>EM ANDAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente1</td>
+      <td>CT-0135</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente7</td>
+      <td>CT-0136</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente2</td>
+      <td>CT-0137</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente2</td>
+      <td>CT-0138</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente1</td>
+      <td>CT-0139</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente15</td>
+      <td>CT-0140</td>
+      <td>REFINAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente9</td>
+      <td>CT-0141</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente2</td>
+      <td>CT-0142</td>
+      <td>EM ANDAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente5</td>
+      <td>CT-0143</td>
+      <td>EM ANDAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente12</td>
+      <td>CT-0144</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente12</td>
+      <td>CT-0145</td>
+      <td>EM ANDAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente4</td>
+      <td>CT-0146</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente2</td>
+      <td>CT-0147</td>
+      <td>NÃO INICIADO</td>
+    </tr>
+    <tr>
+      <td>componente1</td>
+      <td>CT-0148</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente2</td>
+      <td>CT-0149</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente7</td>
+      <td>CT-0150</td>
+      <td>NÃO INICIADO</td>
+    </tr>
+    <tr>
+      <td>componente4</td>
+      <td>CT-0151</td>
+      <td>REFINAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente12</td>
+      <td>CT-0152</td>
+      <td>EM ANDAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente13</td>
+      <td>CT-0153</td>
+      <td>EM ANDAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente14</td>
+      <td>CT-0154</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente10</td>
+      <td>CT-0155</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente8</td>
+      <td>CT-0156</td>
+      <td>EM ANDAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente1</td>
+      <td>CT-0157</td>
+      <td>EM ANDAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente10</td>
+      <td>CT-0158</td>
+      <td>PENDENTE REFINAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente2</td>
+      <td>CT-0159</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente5</td>
+      <td>CT-0160</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente7</td>
+      <td>CT-0161</td>
+      <td>NÃO INICIADO</td>
+    </tr>
+    <tr>
+      <td>componente3</td>
+      <td>CT-0162</td>
+      <td>PENDENTE REFINAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente8</td>
+      <td>CT-0163</td>
+      <td>EM ANDAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente13</td>
+      <td>CT-0164</td>
+      <td>REFINAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente4</td>
+      <td>CT-0165</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente1</td>
+      <td>CT-0166</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente3</td>
+      <td>CT-0167</td>
+      <td>PENDENTE REFINAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente15</td>
+      <td>CT-0168</td>
+      <td>NÃO INICIADO</td>
+    </tr>
+    <tr>
+      <td>componente10</td>
+      <td>CT-0169</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente5</td>
+      <td>CT-0170</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente12</td>
+      <td>CT-0171</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente2</td>
+      <td>CT-0172</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente4</td>
+      <td>CT-0173</td>
+      <td>PENDENTE REFINAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente2</td>
+      <td>CT-0174</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente1</td>
+      <td>CT-0175</td>
+      <td>EM ANDAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente2</td>
+      <td>CT-0176</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente2</td>
+      <td>CT-0177</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente6</td>
+      <td>CT-0178</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente2</td>
+      <td>CT-0179</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente1</td>
+      <td>CT-0180</td>
+      <td>EM ANDAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente13</td>
+      <td>CT-0181</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente4</td>
+      <td>CT-0182</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente5</td>
+      <td>CT-0183</td>
+      <td>EM ANDAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente2</td>
+      <td>CT-0184</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente8</td>
+      <td>CT-0185</td>
+      <td>EM ANDAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente4</td>
+      <td>CT-0186</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente12</td>
+      <td>CT-0187</td>
+      <td>PENDENTE REFINAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente3</td>
+      <td>CT-0188</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente8</td>
+      <td>CT-0189</td>
+      <td>NÃO INICIADO</td>
+    </tr>
+    <tr>
+      <td>componente9</td>
+      <td>CT-0190</td>
+      <td>REFINAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente8</td>
+      <td>CT-0191</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente4</td>
+      <td>CT-0192</td>
+      <td>EM ANDAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente8</td>
+      <td>CT-0193</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente4</td>
+      <td>CT-0194</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente1</td>
+      <td>CT-0195</td>
+      <td>EM ANDAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente6</td>
+      <td>CT-0196</td>
+      <td>REFINAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente4</td>
+      <td>CT-0197</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente2</td>
+      <td>CT-0198</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente1</td>
+      <td>CT-0199</td>
+      <td>NÃO INICIADO</td>
+    </tr>
+    <tr>
+      <td>componente13</td>
+      <td>CT-0200</td>
+      <td>NÃO INICIADO</td>
+    </tr>
+    <tr>
+      <td>componente2</td>
+      <td>CT-0201</td>
+      <td>PENDENTE REFINAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente1</td>
+      <td>CT-0202</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente2</td>
+      <td>CT-0203</td>
+      <td>EM ANDAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente1</td>
+      <td>CT-0204</td>
+      <td>EM ANDAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente3</td>
+      <td>CT-0205</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente1</td>
+      <td>CT-0206</td>
+      <td>PENDENTE REFINAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente13</td>
+      <td>CT-0207</td>
+      <td>PENDENTE REFINAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente1</td>
+      <td>CT-0208</td>
+      <td>NÃO INICIADO</td>
+    </tr>
+    <tr>
+      <td>componente9</td>
+      <td>CT-0209</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente2</td>
+      <td>CT-0210</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente4</td>
+      <td>CT-0211</td>
+      <td>PENDENTE REFINAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente4</td>
+      <td>CT-0212</td>
+      <td>EM ANDAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente2</td>
+      <td>CT-0213</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente5</td>
+      <td>CT-0214</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente3</td>
+      <td>CT-0215</td>
+      <td>PENDENTE REFINAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente1</td>
+      <td>CT-0216</td>
+      <td>REFINAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente2</td>
+      <td>CT-0217</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente1</td>
+      <td>CT-0218</td>
+      <td>PENDENTE REFINAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente1</td>
+      <td>CT-0219</td>
+      <td>PENDENTE REFINAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente10</td>
+      <td>CT-0220</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente8</td>
+      <td>CT-0221</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente13</td>
+      <td>CT-0222</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente3</td>
+      <td>CT-0223</td>
+      <td>NÃO INICIADO</td>
+    </tr>
+    <tr>
+      <td>componente1</td>
+      <td>CT-0224</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente11</td>
+      <td>CT-0225</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente1</td>
+      <td>CT-0226</td>
+      <td>EM ANDAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente9</td>
+      <td>CT-0227</td>
+      <td>NÃO INICIADO</td>
+    </tr>
+    <tr>
+      <td>componente6</td>
+      <td>CT-0228</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente2</td>
+      <td>CT-0229</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente2</td>
+      <td>CT-0230</td>
+      <td>REFINAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente11</td>
+      <td>CT-0231</td>
+      <td>EM ANDAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente6</td>
+      <td>CT-0232</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente3</td>
+      <td>CT-0233</td>
+      <td>EM ANDAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente4</td>
+      <td>CT-0234</td>
+      <td>PENDENTE REFINAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente4</td>
+      <td>CT-0235</td>
+      <td>REFINAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente14</td>
+      <td>CT-0236</td>
+      <td>EM ANDAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente3</td>
+      <td>CT-0237</td>
+      <td>REFINAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente8</td>
+      <td>CT-0238</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente3</td>
+      <td>CT-0239</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente7</td>
+      <td>CT-0240</td>
+      <td>REFINAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente2</td>
+      <td>CT-0241</td>
+      <td>REFINAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente6</td>
+      <td>CT-0242</td>
+      <td>REFINAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente6</td>
+      <td>CT-0243</td>
+      <td>EM ANDAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente1</td>
+      <td>CT-0244</td>
+      <td>PENDENTE REFINAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente1</td>
+      <td>CT-0245</td>
+      <td>EM ANDAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente5</td>
+      <td>CT-0246</td>
+      <td>NÃO INICIADO</td>
+    </tr>
+    <tr>
+      <td>componente12</td>
+      <td>CT-0247</td>
+      <td>EM ANDAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente8</td>
+      <td>CT-0248</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente11</td>
+      <td>CT-0249</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente14</td>
+      <td>CT-0250</td>
+      <td>EM ANDAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente8</td>
+      <td>CT-0251</td>
+      <td>PENDENTE REFINAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente15</td>
+      <td>CT-0252</td>
+      <td>EM ANDAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente1</td>
+      <td>CT-0253</td>
+      <td>REFINAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente4</td>
+      <td>CT-0254</td>
+      <td>EM ANDAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente3</td>
+      <td>CT-0255</td>
+      <td>REFINAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente1</td>
+      <td>CT-0256</td>
+      <td>EM ANDAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente3</td>
+      <td>CT-0257</td>
+      <td>NÃO INICIADO</td>
+    </tr>
+    <tr>
+      <td>componente1</td>
+      <td>CT-0258</td>
+      <td>EM ANDAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente13</td>
+      <td>CT-0259</td>
+      <td>PENDENTE REFINAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente3</td>
+      <td>CT-0260</td>
+      <td>EM ANDAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente1</td>
+      <td>CT-0261</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente2</td>
+      <td>CT-0262</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente2</td>
+      <td>CT-0263</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente2</td>
+      <td>CT-0264</td>
+      <td>NÃO INICIADO</td>
+    </tr>
+    <tr>
+      <td>componente4</td>
+      <td>CT-0265</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente10</td>
+      <td>CT-0266</td>
+      <td>EM ANDAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente3</td>
+      <td>CT-0267</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente7</td>
+      <td>CT-0268</td>
+      <td>EM ANDAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente1</td>
+      <td>CT-0269</td>
+      <td>PENDENTE REFINAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente2</td>
+      <td>CT-0270</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente5</td>
+      <td>CT-0271</td>
+      <td>EM ANDAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente2</td>
+      <td>CT-0272</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente1</td>
+      <td>CT-0273</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente3</td>
+      <td>CT-0274</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente8</td>
+      <td>CT-0275</td>
+      <td>REFINAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente4</td>
+      <td>CT-0276</td>
+      <td>REFINAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente3</td>
+      <td>CT-0277</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente13</td>
+      <td>CT-0278</td>
+      <td>PENDENTE REFINAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente11</td>
+      <td>CT-0279</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente1</td>
+      <td>CT-0280</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente7</td>
+      <td>CT-0281</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente8</td>
+      <td>CT-0282</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente1</td>
+      <td>CT-0283</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente2</td>
+      <td>CT-0284</td>
+      <td>NÃO INICIADO</td>
+    </tr>
+    <tr>
+      <td>componente1</td>
+      <td>CT-0285</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente9</td>
+      <td>CT-0286</td>
+      <td>EM ANDAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente5</td>
+      <td>CT-0287</td>
+      <td>EM ANDAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente9</td>
+      <td>CT-0288</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente6</td>
+      <td>CT-0289</td>
+      <td>EM ANDAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente9</td>
+      <td>CT-0290</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente3</td>
+      <td>CT-0291</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente2</td>
+      <td>CT-0292</td>
+      <td>EM ANDAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente10</td>
+      <td>CT-0293</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente3</td>
+      <td>CT-0294</td>
+      <td>EM ANDAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente3</td>
+      <td>CT-0295</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente3</td>
+      <td>CT-0296</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente3</td>
+      <td>CT-0297</td>
+      <td>EM ANDAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente14</td>
+      <td>CT-0298</td>
+      <td>NÃO INICIADO</td>
+    </tr>
+    <tr>
+      <td>componente3</td>
+      <td>CT-0299</td>
+      <td>PENDENTE REFINAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente1</td>
+      <td>CT-0300</td>
+      <td>NÃO INICIADO</td>
+    </tr>
+    <tr>
+      <td>componente2</td>
+      <td>CT-0301</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente10</td>
+      <td>CT-0302</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente2</td>
+      <td>CT-0303</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente1</td>
+      <td>CT-0304</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente14</td>
+      <td>CT-0305</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente11</td>
+      <td>CT-0306</td>
+      <td>NÃO INICIADO</td>
+    </tr>
+    <tr>
+      <td>componente14</td>
+      <td>CT-0307</td>
+      <td>REFINAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente2</td>
+      <td>CT-0308</td>
+      <td>NÃO INICIADO</td>
+    </tr>
+    <tr>
+      <td>componente7</td>
+      <td>CT-0309</td>
+      <td>EM ANDAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente2</td>
+      <td>CT-0310</td>
+      <td>PENDENTE REFINAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente4</td>
+      <td>CT-0311</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente14</td>
+      <td>CT-0312</td>
+      <td>REFINAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente4</td>
+      <td>CT-0313</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente5</td>
+      <td>CT-0314</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente3</td>
+      <td>CT-0315</td>
+      <td>REFINAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente1</td>
+      <td>CT-0316</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente4</td>
+      <td>CT-0317</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente1</td>
+      <td>CT-0318</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente3</td>
+      <td>CT-0319</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente15</td>
+      <td>CT-0320</td>
+      <td>NÃO INICIADO</td>
+    </tr>
+    <tr>
+      <td>componente13</td>
+      <td>CT-0321</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente7</td>
+      <td>CT-0322</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente12</td>
+      <td>CT-0323</td>
+      <td>REFINAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente1</td>
+      <td>CT-0324</td>
+      <td>REFINAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente6</td>
+      <td>CT-0325</td>
+      <td>EM ANDAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente1</td>
+      <td>CT-0326</td>
+      <td>NÃO INICIADO</td>
+    </tr>
+    <tr>
+      <td>componente7</td>
+      <td>CT-0327</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente1</td>
+      <td>CT-0328</td>
+      <td>PENDENTE REFINAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente6</td>
+      <td>CT-0329</td>
+      <td>EM ANDAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente3</td>
+      <td>CT-0330</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente5</td>
+      <td>CT-0331</td>
+      <td>REFINAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente4</td>
+      <td>CT-0332</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente3</td>
+      <td>CT-0333</td>
+      <td>EM ANDAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente11</td>
+      <td>CT-0334</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente6</td>
+      <td>CT-0335</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente10</td>
+      <td>CT-0336</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente2</td>
+      <td>CT-0337</td>
+      <td>EM ANDAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente3</td>
+      <td>CT-0338</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente2</td>
+      <td>CT-0339</td>
+      <td>REFINAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente3</td>
+      <td>CT-0340</td>
+      <td>NÃO INICIADO</td>
+    </tr>
+    <tr>
+      <td>componente6</td>
+      <td>CT-0341</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente1</td>
+      <td>CT-0342</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente9</td>
+      <td>CT-0343</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente15</td>
+      <td>CT-0344</td>
+      <td>REFINAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente1</td>
+      <td>CT-0345</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente2</td>
+      <td>CT-0346</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente3</td>
+      <td>CT-0347</td>
+      <td>EM ANDAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente1</td>
+      <td>CT-0348</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente13</td>
+      <td>CT-0349</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente3</td>
+      <td>CT-0350</td>
+      <td>PENDENTE REFINAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente5</td>
+      <td>CT-0351</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente3</td>
+      <td>CT-0352</td>
+      <td>NÃO INICIADO</td>
+    </tr>
+    <tr>
+      <td>componente6</td>
+      <td>CT-0353</td>
+      <td>PENDENTE REFINAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente4</td>
+      <td>CT-0354</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente1</td>
+      <td>CT-0355</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente1</td>
+      <td>CT-0356</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente7</td>
+      <td>CT-0357</td>
+      <td>EM ANDAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente7</td>
+      <td>CT-0358</td>
+      <td>PENDENTE REFINAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente1</td>
+      <td>CT-0359</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente2</td>
+      <td>CT-0360</td>
+      <td>PENDENTE REFINAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente13</td>
+      <td>CT-0361</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente4</td>
+      <td>CT-0362</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente11</td>
+      <td>CT-0363</td>
+      <td>REFINAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente4</td>
+      <td>CT-0364</td>
+      <td>PENDENTE REFINAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente3</td>
+      <td>CT-0365</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente5</td>
+      <td>CT-0366</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente5</td>
+      <td>CT-0367</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente4</td>
+      <td>CT-0368</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente13</td>
+      <td>CT-0369</td>
+      <td>REFINAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente8</td>
+      <td>CT-0370</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente14</td>
+      <td>CT-0371</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente1</td>
+      <td>CT-0372</td>
+      <td>EM ANDAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente9</td>
+      <td>CT-0373</td>
+      <td>REFINAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente7</td>
+      <td>CT-0374</td>
+      <td>NÃO INICIADO</td>
+    </tr>
+    <tr>
+      <td>componente4</td>
+      <td>CT-0375</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente3</td>
+      <td>CT-0376</td>
+      <td>NÃO INICIADO</td>
+    </tr>
+    <tr>
+      <td>componente4</td>
+      <td>CT-0377</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente1</td>
+      <td>CT-0378</td>
+      <td>EM ANDAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente2</td>
+      <td>CT-0379</td>
+      <td>REFINAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente6</td>
+      <td>CT-0380</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente2</td>
+      <td>CT-0381</td>
+      <td>EM ANDAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente4</td>
+      <td>CT-0382</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente1</td>
+      <td>CT-0383</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente1</td>
+      <td>CT-0384</td>
+      <td>NÃO INICIADO</td>
+    </tr>
+    <tr>
+      <td>componente6</td>
+      <td>CT-0385</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente1</td>
+      <td>CT-0386</td>
+      <td>EM ANDAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente5</td>
+      <td>CT-0387</td>
+      <td>REFINAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente7</td>
+      <td>CT-0388</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente2</td>
+      <td>CT-0389</td>
+      <td>REFINAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente11</td>
+      <td>CT-0390</td>
+      <td>EM ANDAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente5</td>
+      <td>CT-0391</td>
+      <td>NÃO INICIADO</td>
+    </tr>
+    <tr>
+      <td>componente14</td>
+      <td>CT-0392</td>
+      <td>PENDENTE REFINAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente6</td>
+      <td>CT-0393</td>
+      <td>NÃO INICIADO</td>
+    </tr>
+    <tr>
+      <td>componente1</td>
+      <td>CT-0394</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente15</td>
+      <td>CT-0395</td>
+      <td>REFINAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente12</td>
+      <td>CT-0396</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente4</td>
+      <td>CT-0397</td>
+      <td>REFINAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente3</td>
+      <td>CT-0398</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente1</td>
+      <td>CT-0399</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente4</td>
+      <td>CT-0400</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente2</td>
+      <td>CT-0401</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente11</td>
+      <td>CT-0402</td>
+      <td>EM ANDAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente9</td>
+      <td>CT-0403</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente2</td>
+      <td>CT-0404</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente15</td>
+      <td>CT-0405</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente7</td>
+      <td>CT-0406</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente5</td>
+      <td>CT-0407</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente7</td>
+      <td>CT-0408</td>
+      <td>NÃO INICIADO</td>
+    </tr>
+    <tr>
+      <td>componente1</td>
+      <td>CT-0409</td>
+      <td>EM ANDAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente1</td>
+      <td>CT-0410</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente4</td>
+      <td>CT-0411</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente11</td>
+      <td>CT-0412</td>
+      <td>EM ANDAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente1</td>
+      <td>CT-0413</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente3</td>
+      <td>CT-0414</td>
+      <td>REFINAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente3</td>
+      <td>CT-0415</td>
+      <td>EM ANDAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente3</td>
+      <td>CT-0416</td>
+      <td>REFINAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente1</td>
+      <td>CT-0417</td>
+      <td>EM ANDAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente10</td>
+      <td>CT-0418</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente8</td>
+      <td>CT-0419</td>
+      <td>NÃO INICIADO</td>
+    </tr>
+    <tr>
+      <td>componente3</td>
+      <td>CT-0420</td>
+      <td>PENDENTE REFINAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente1</td>
+      <td>CT-0421</td>
+      <td>EM ANDAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente5</td>
+      <td>CT-0422</td>
+      <td>REFINAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente3</td>
+      <td>CT-0423</td>
+      <td>EM ANDAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente2</td>
+      <td>CT-0424</td>
+      <td>REFINAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente3</td>
+      <td>CT-0425</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente3</td>
+      <td>CT-0426</td>
+      <td>NÃO INICIADO</td>
+    </tr>
+    <tr>
+      <td>componente1</td>
+      <td>CT-0427</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente3</td>
+      <td>CT-0428</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente6</td>
+      <td>CT-0429</td>
+      <td>REFINAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente4</td>
+      <td>CT-0430</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente9</td>
+      <td>CT-0431</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente2</td>
+      <td>CT-0432</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente8</td>
+      <td>CT-0433</td>
+      <td>EM ANDAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente3</td>
+      <td>CT-0434</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente11</td>
+      <td>CT-0435</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente6</td>
+      <td>CT-0436</td>
+      <td>EM ANDAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente5</td>
+      <td>CT-0437</td>
+      <td>REFINAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente3</td>
+      <td>CT-0438</td>
+      <td>EM ANDAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente3</td>
+      <td>CT-0439</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente4</td>
+      <td>CT-0440</td>
+      <td>NÃO INICIADO</td>
+    </tr>
+    <tr>
+      <td>componente1</td>
+      <td>CT-0441</td>
+      <td>EM ANDAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente4</td>
+      <td>CT-0442</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente2</td>
+      <td>CT-0443</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente2</td>
+      <td>CT-0444</td>
+      <td>REFINAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente2</td>
+      <td>CT-0445</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente1</td>
+      <td>CT-0446</td>
+      <td>NÃO INICIADO</td>
+    </tr>
+    <tr>
+      <td>componente1</td>
+      <td>CT-0447</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente4</td>
+      <td>CT-0448</td>
+      <td>PENDENTE REFINAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente9</td>
+      <td>CT-0449</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente2</td>
+      <td>CT-0450</td>
+      <td>NÃO INICIADO</td>
+    </tr>
+    <tr>
+      <td>componente1</td>
+      <td>CT-0451</td>
+      <td>REFINAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente3</td>
+      <td>CT-0452</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente13</td>
+      <td>CT-0453</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente9</td>
+      <td>CT-0454</td>
+      <td>PENDENTE REFINAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente5</td>
+      <td>CT-0455</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente3</td>
+      <td>CT-0456</td>
+      <td>EM ANDAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente2</td>
+      <td>CT-0457</td>
+      <td>NÃO INICIADO</td>
+    </tr>
+    <tr>
+      <td>componente5</td>
+      <td>CT-0458</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente5</td>
+      <td>CT-0459</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente4</td>
+      <td>CT-0460</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente5</td>
+      <td>CT-0461</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente9</td>
+      <td>CT-0462</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente3</td>
+      <td>CT-0463</td>
+      <td>EM ANDAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente4</td>
+      <td>CT-0464</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente10</td>
+      <td>CT-0465</td>
+      <td>EM ANDAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente3</td>
+      <td>CT-0466</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente3</td>
+      <td>CT-0467</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente9</td>
+      <td>CT-0468</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente14</td>
+      <td>CT-0469</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente4</td>
+      <td>CT-0470</td>
+      <td>EM ANDAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente1</td>
+      <td>CT-0471</td>
+      <td>REFINAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente1</td>
+      <td>CT-0472</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente2</td>
+      <td>CT-0473</td>
+      <td>PENDENTE REFINAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente3</td>
+      <td>CT-0474</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente7</td>
+      <td>CT-0475</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente3</td>
+      <td>CT-0476</td>
+      <td>EM ANDAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente6</td>
+      <td>CT-0477</td>
+      <td>NÃO INICIADO</td>
+    </tr>
+    <tr>
+      <td>componente4</td>
+      <td>CT-0478</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente9</td>
+      <td>CT-0479</td>
+      <td>REFINAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente14</td>
+      <td>CT-0480</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente4</td>
+      <td>CT-0481</td>
+      <td>REFINAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente2</td>
+      <td>CT-0482</td>
+      <td>EM ANDAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente6</td>
+      <td>CT-0483</td>
+      <td>PENDENTE REFINAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente8</td>
+      <td>CT-0484</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente2</td>
+      <td>CT-0485</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente5</td>
+      <td>CT-0486</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente2</td>
+      <td>CT-0487</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente4</td>
+      <td>CT-0488</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente8</td>
+      <td>CT-0489</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente15</td>
+      <td>CT-0490</td>
+      <td>NÃO INICIADO</td>
+    </tr>
+    <tr>
+      <td>componente2</td>
+      <td>CT-0491</td>
+      <td>REFINAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente1</td>
+      <td>CT-0492</td>
+      <td>EM ANDAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente3</td>
+      <td>CT-0493</td>
+      <td>EM ANDAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente5</td>
+      <td>CT-0494</td>
+      <td>EM ANDAMENTO</td>
+    </tr>
+    <tr>
+      <td>componente4</td>
+      <td>CT-0495</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente3</td>
+      <td>CT-0496</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente7</td>
+      <td>CT-0497</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente2</td>
+      <td>CT-0498</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente9</td>
+      <td>CT-0499</td>
+      <td>ENTREGUE</td>
+    </tr>
+    <tr>
+      <td>componente6</td>
+      <td>CT-0500</td>
+      <td>ENTREGUE</td>
+    </tr>
+  </tbody>
+</table>
+        </section>
+
+        <div class="footer">
+            Gerado automaticamente em 15/07/2026 20:55.
+        </div>
+    </main>
+</body>
+</html>
