@@ -740,14 +740,18 @@ def formatar_tabela_resumo(resumo: pd.DataFrame):
             "pendente_refinamento": "Pendente refinamento",
             "nao_iniciado": "Não iniciado",
             "percentual_concluido": "% concluído",
-            "pendentes": "Pendentes",
+            "pendentes": "Pendentes"
         }
     )
 
-    return exibicao.style.format({"% concluído": "{:.1f}%"}).background_gradient(
-        subset=["% concluído"],
-        cmap="Blues",
+    exibicao["% concluído"] = (
+        exibicao["% concluído"]
+        .round(1)
+        .astype(str)
+        + "%"
     )
+
+    return exibicao
 
 
 def main() -> None:
